@@ -1,22 +1,29 @@
 <?php
+        session_start();
+
         require_once "functions.php";
 
         $user = null;
         $message = "";
 
-        if(isset($_GET["login"]))
+        if(!isAuth())
         {
-            $login = trim($_GET["login"]);
-            $user = findUserByLogin($login);
+            $message = "Небходимо авторизоваться";
+        }
+        else if(isset($_GET["id"]))
+        {
+            $id = (int)($_GET["id"]);
+            
+            $user = findUserById($id);
             
             if ($user === null)
             {
-                $message ="Логин пользователя не найден";
+                $message ="Пользователя не найден";
             }
         }
         else
         {
-            $message = "Логин пользователя не передан";            
+            $message = "ID пользователя не передан";            
         }
 ?>
 
@@ -42,7 +49,7 @@
         </nav>
 
         <div class="card">
-            <?php if ($user !== null): ?>
+            <?php if (isAuth()): ?>
                 <h2>
                     <?php echo htmlspecialchars($user["name"]);?>
                 </h2>

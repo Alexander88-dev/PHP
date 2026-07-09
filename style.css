@@ -135,3 +135,13 @@ tr:nth-child(even) {
 }
 
 .menu a:last-child{}
+
+.delete-link
+{
+    color: #dc3545;
+    font-weight: bold;
+}
+.delete-link:hover
+{
+    color: #a71d2a;
+}

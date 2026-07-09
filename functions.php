@@ -11,6 +11,26 @@
         return $stmt->fetchAll();
     }
 
+    function findUserById(int $id)
+    {
+        $pdo = getDb();
+
+        $sql = "SELECT * FROM users WHERE id = :id";
+
+        $stmt = $pdo->prepare($sql);
+
+        $stmt->execute(["id" => $id]);
+
+        $user = $stmt->fetch();
+
+        if($user === false)
+        {
+            return null;
+        }
+
+        return $user;
+    }
+
     function findUserByLogin(string $login)
     {
         $pdo = getDb();
@@ -61,6 +81,46 @@
             "name" => $user['name'],
             "age" => $user['age'],
             "city" => $user['city']
+        ]);
+    }
+
+    function updateUser(array $user)
+    {
+        $pdo = getDb();
+
+        $sql = "
+            UPDATE users
+            SET
+                login = :login,
+                email =:email,
+                name = :name,
+                age = :age,
+                city = :city,
+            WHERE id = :id
+        ";
+
+        $stmt = $pdo->prepare($sql);
+
+        $stmt->execute([
+            "id" => $user['id'],
+            "login" => $user['login'],
+            "email" => $user['email'],
+            "name" => $user['name'],
+            "age" => $user['age'],
+            "city" => $user['city']
+        ]);
+    }
+
+    function deleteUser(int $id)
+    {
+        $pdo = getDb();
+
+        $sql = "DELETE FROM users WHERE id = :id";
+
+        $stmt = $pdo->prepare($sql);
+
+        $stmt->execute([
+            "id" => $id
         ]);
     }
 

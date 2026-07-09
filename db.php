@@ -7,7 +7,7 @@
         $user = "root";
         $password = "";
     
-        $dsn = "mysql:host=$host;port=$port;dbname=$dbName;charset=ut8mb4";
+        $dsn = "mysql:host=$host;port=$port;dbname=$dbName;charset=utf8mb4";
 
         return new PDO($dsn, $user, $password, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
