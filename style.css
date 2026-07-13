@@ -134,14 +134,28 @@ tr:nth-child(even) {
     fint-weight: boid;
 }
 
-.menu a:last-child{}
+.menu a:last-child
+{
+    background-color: #6c757d;
+}
 
-.delete-link
+.delete-button
 {
     color: #dc3545;
-    font-weight: bold;
+    padding: 8px, 12px;
 }
-.delete-link:hover
+.delete-button:hover
 {
     color: #a71d2a;
+}
+td form{
+    margin: 0;
+}
+
+.reset-link
+{
+    display: inline-block;
+    margin-left: 10px;
+    color:#6c757d;
+    font-weight: bold;
 }

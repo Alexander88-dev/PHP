@@ -35,55 +35,48 @@
 </div>
 
 <div class="card">
-    <?php
-        if (count($users) === 0)
-        {
-            echo "<p>Пользователей пока нет</p>";
-        }
-        else
-        {
-            echo "<table border='1'>";
-                echo "<tr>";
-                    echo "<th>ID</th>";
-                    echo "<th>Логин</th>";
-                    echo "<th>Email</th>";
-                    echo "<th>Name</th>";
-                    echo "<th>Age</th>";
-                    echo "<th>City</th>";
-                    echo "<th>Profile</th>";
-                    echo "<th>Edit</th>";
-                    echo "<th>Delet</th>";
-                echo "</tr>";
+    <?php if(count($users) === 0) :?>
+        <p>Пользователей пока нету</p>
+    <?php else:?>
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Login</th>
+                <th>Email</th>
+                <th>Name</th>
+                <th>Age</th>
+                <th>City</th>
+                <th>Profile</th>
+                <th>Edit</th>
+                <th>Delete</th>
+            </tr>
+        <?php foreach($users as $user) :?>
+            <tr>
+                <td><?php echo htmlspecialchars($user["id"])?></td>
+                <td><?php echo htmlspecialchars($user["login"])?></td>
+                <td><?php echo htmlspecialchars($user["email"])?></td>
+                <td><?php echo htmlspecialchars($user["name"])?></td>
+                <td><?php echo htmlspecialchars($user["age"])?></td>
+                <td><?php echo htmlspecialchars($user["city"])?></td>
+                <td>
+                    <a hred="profile.php?id=<? echo urldecode($user["id"]); ?>">Открыть</a>
+                </td>
+                <td>
+                    <a hred="editUser.php?id=<? echo urldecode($user["id"]); ?>">Редоктировать</a>
+                </td>
+                <td>
+                    <form method="post" action="deleteUser.php" onsubmit="return confirm('Вы действительйно хотите удалить пользователя');">
+                        <input type="hidden" name="id" value="<?php echo htmlspecialchars($user["id"]);?>">
+                        <button type="submit" class="delete-button">Удалить</button>
+                    </form>
+                </td>
+                
+            </tr>
+        <?php endforeach; ?>
+            
+        </table>
+    <?php endif; ?>
 
-                foreach ($users as $user)
-                {
-                    $id = htmlspecialchars($user["id"]);
-                    $login = htmlspecialchars($user["login"]);
-                    $email = htmlspecialchars($user["email"]);
-                    $name = htmlspecialchars($user["name"]);
-                    $age = htmlspecialchars($user["age"]);
-                    $city = htmlspecialchars($user["city"]);
-
-                    $profileUrl = "profile.php?id=" . urlencode($id);
-                    $editUrl = "editUser.php?id=" . urlencode($id);
-                    $deleteUrl = "deleteUser.php?id=" . urlencode($id);
-
-                    echo "<tr>";
-                        echo "<td>$id</td>";
-                        echo "<td>$login</td>";
-                        echo "<td>$email</td>";
-                        echo "<td>$name</td>";
-                        echo "<td>$age</td>";
-                        echo "<td>$city</td>";
-                        echo "<td><a href='$profileUrl'>Открыть</a></td>";
-                        echo "<td><a href='$editUrl'>Изменить</a></td>";                     
-                        echo "<td><a href='$deleteUrl' class='delete-link'>Удалить</a></td>";
-                    echo "</tr>";
-                }
-
-            echo "</table>";
-        }
-    ?>
 </div>
 </body>
 </html>

@@ -137,4 +137,40 @@
         }
         return findUserByLogin($_SESSION["login"]);
     }
+    function searchUserByCity(string $city)
+    {
+        $pdo = getDb();
+
+        $sql = "SELECT * 
+        FROM users
+        WHERE cuty LIKE :city
+        ORDER BY if DESC";
+
+        $stmt = $pdo->prepare($sql);
+
+        $stmt->execute([
+            "city" => "%" . $city . "%" 
+        ]);
+
+        return $stmt-> fetchAll();
+    }
+    
+    function updateUserPassword(int $id, string $passwordHash)
+    {
+        $pdo = getDb();
+
+        $sql = "
+        UPDATE users
+        SET passwoed = :password
+        WHERE id = :id
+        ";
+        $stmt = $pdo->prepare($sql);
+
+        $stmt->execute([
+            "psaaword" => $passwordHash,
+            "id" => $id
+        ]);
+
+        return $stmt-> fetchAll();
+    }
 ?>
