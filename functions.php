@@ -1,54 +1,109 @@
 <?php
     require_once 'db.php';
 
-    function readUsers(){
+    function readUsers()
+    {
+        return readUsersWithRoles();
+    }
+
+    function readUsersWithRoles()
+    {
         $pdo = getDb();
 
-        $sql = "SELECT * FROM users ORDER BY id DESC";
-
+        $sql = "SELECT 
+            users.id,
+            users.login,
+            users.password,
+            users.email,
+            users.name,
+            users.age,
+            users.city,
+            users.role_id,
+            users.name AS role_name
+            FROM users
+            JOIN roles ON users.role_id = roles.id
+            ORDER BY users.id DESC
+            ";
         $stmt = $pdo->query($sql);
-
+        
         return $stmt->fetchAll();
     }
 
     function findUserById(int $id)
     {
+        return findUserByIdWithRole($id);
+    }
+
+    function findUserByIdWithRole(int $id)
+    {
         $pdo = getDb();
 
-        $sql = "SELECT * FROM users WHERE id = :id";
-
-        $stmt = $pdo->prepare($sql);
-
-        $stmt->execute(["id" => $id]);
-
+        $sql = "SELECT 
+            users.id,
+            users.login,
+            users.password,
+            users.email,
+            users.name,
+            users.age,
+            users.city,
+            users.role_id,
+            users.name AS role_name
+            FROM users
+            JOIN roles ON users.role_id = roles.id
+            WHERE users.id = :id
+            ";
+        $stmt = $pdo->query($sql);
+        $stmt->execute([
+            "id" => $id
+        ]);
         $user = $stmt->fetch();
-
-        if($user === false)
-        {
-            return null;
-        }
-
-        return $user;
+        return $user === false ? null : $user;
     }
 
     function findUserByLogin(string $login)
     {
+        return findUserByIdWithRole($login);
+    }
+
+    function findUserByLoginWithRoles(string $login)
+    {
         $pdo = getDb();
 
-        $sql = "SELECT * FROM users WHERE login = :login";
-
-        $stmt = $pdo->prepare($sql);
-
-        $stmt->execute(["login" => $login]);
-
+        $sql = "SELECT 
+            users.id,
+            users.login,
+            users.password,
+            users.email,
+            users.name,
+            users.age,
+            users.city,
+            users.role_id,
+            users.name AS role_name
+            FROM users
+            JOIN roles ON users.role_id = roles.id
+            WHERE users.login = :login
+            ";
+        $stmt = $pdo->query($sql);
+        $stmt->execute([
+            "login" => $login
+        ]);
         $user = $stmt->fetch();
+        
+        return $user === false ? null : $user;
+    } 
 
-        if($user === false)
-        {
-            return null;
-        }
+    function readRoles()
+    {
+        $pdo = getDb();
 
-        return $user;
+        $sql = "SELECT id, name
+            FROM roles
+            ORDER BY id
+            ";
+
+        $stmt = $pdo->query($sql);
+        
+        return $stmt->fetchALL();
     }
 
     function checkUser(string $login, string $password)
@@ -68,8 +123,8 @@
         $pdo = getDb();
 
         $sql = "
-            INSERT INTO users (login, password, email, name, age, city)
-            VALUES (:login, :password, :email, :name, :age, :city)
+            INSERT INTO users (login, password, email, name, age, city, role-id)
+            VALUES (:login, :password, :email, :name, :age, :city, :role_id)
         ";
 
         $stmt = $pdo->prepare($sql);
@@ -80,7 +135,8 @@
             "email" => $user['email'],
             "name" => $user['name'],
             "age" => $user['age'],
-            "city" => $user['city']
+            "city" => $user['city'],
+            "role_id" => 2
         ]);
     }
 
@@ -111,6 +167,35 @@
         ]);
     }
 
+    function updateUserWithRoles(array $user)
+    {
+        $pdo = getDb();
+
+        $sql = "
+            UPDATE users
+            SET
+                login = :login,
+                email =:email,
+                name = :name,
+                age = :age,
+                city = :city,
+                role_id = :role_id
+            WHERE id = :id
+        ";
+
+        $stmt = $pdo->prepare($sql);
+
+        $stmt->execute([
+            "id" => $user['id'],
+            "login" => $user['login'],
+            "email" => $user['email'],
+            "name" => $user['name'],
+            "age" => $user['age'],
+            "city" => $user['city'],
+            "role_id" => $user['role_id']
+        ]);
+    }
+
     function deleteUser(int $id)
     {
         $pdo = getDb();
@@ -129,27 +214,50 @@
         return isset($_SESSION["login"]);
     }
 
+    function isAdmin()
+    {
+        $user = getCurrentUser();
+
+        return (
+            $user !== null
+            && $user["role_name"] === "admin"
+        );
+    }
+
+
     function getCurrentUser()
     {
         if (!isAuth())
         {
             return null;
         }
-        return findUserByLogin($_SESSION["login"]);
+        return searchUserByCityWithRole($_SESSION["login"]);
     }
-    function searchUserByCity(string $city)
+    function searchUserByCityWithRole(string $city)
     {
-        $pdo = getDb();
+       $pdo = getDb();
 
-        $sql = "SELECT * 
-        FROM users
-        WHERE cuty LIKE :city
-        ORDER BY if DESC";
-
+        $sql = "SELECT 
+            users.id,
+            users.login,
+            users.password,
+            users.email,
+            users.name,
+            users.age,
+            users.city,
+            users.role_id,
+            users.name AS role_name
+            FROM users
+            JOIN roles ON users.role_id = roles.id
+            WHERE city LIKE :city
+            ORDER BY users.id DESC
+            ";
+        $stmt = $pdo->query($sql);
+        
         $stmt = $pdo->prepare($sql);
 
         $stmt->execute([
-            "city" => "%" . $city . "%" 
+            "city" => "%" . $city . "%"
         ]);
 
         return $stmt-> fetchAll();

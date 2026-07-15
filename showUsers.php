@@ -23,13 +23,20 @@
             <a href="index.php">Главная</a>
 
             <?php if (isAuth()): ?>
-                <a href="addUser.php">Регистрация</a>
-                <a href="login.php">Вход</a>
                 <a href="showUsers.php">Пользователи</a>
+                <a href="searchUsers.php">Поиск</a>
+                <a href="cabinet.php">Личный кабинет</a>
+                <a href="changePassword.php">Сменить пароль</a>
+            
+                    <?php if(isAdmin()) :?>
+                        <a href="adminPanel.php">Админ панель</a>
+                    <?php endif; ?>
+                
             <?php else: ?>
                 <a href="addUser.php">Регистрация</a>
                 <a href="login.php">Вход</a>
                 <a href="showUsers.php">Пользователи</a>
+                <a href="searchUsers.php">Поиск</a>
             <?php endif; ?>
         </nav>
 </div>
@@ -46,9 +53,12 @@
                 <th>Name</th>
                 <th>Age</th>
                 <th>City</th>
+                <th>Roles</th>
                 <th>Profile</th>
-                <th>Edit</th>
-                <th>Delete</th>
+                <?php if(isAdmin()):?>
+                    <th>Edit</th>
+                    <th>Delete</th>
+                <?php endif; ?>
             </tr>
         <?php foreach($users as $user) :?>
             <tr>
@@ -58,18 +68,24 @@
                 <td><?php echo htmlspecialchars($user["name"])?></td>
                 <td><?php echo htmlspecialchars($user["age"])?></td>
                 <td><?php echo htmlspecialchars($user["city"])?></td>
+                <td><?php echo htmlspecialchars($user["role_name"])?></td>
+
                 <td>
-                    <a hred="profile.php?id=<? echo urldecode($user["id"]); ?>">Открыть</a>
+                    <a hred="profile.php?id=<? echo urldecode($user["id"]); ?>">
+                        Открыть</a>
                 </td>
-                <td>
-                    <a hred="editUser.php?id=<? echo urldecode($user["id"]); ?>">Редоктировать</a>
-                </td>
-                <td>
-                    <form method="post" action="deleteUser.php" onsubmit="return confirm('Вы действительйно хотите удалить пользователя');">
-                        <input type="hidden" name="id" value="<?php echo htmlspecialchars($user["id"]);?>">
-                        <button type="submit" class="delete-button">Удалить</button>
-                    </form>
-                </td>
+                <?php if(isAdmin()):?>
+                    <td>
+                        <a hred="editUser.php?id=<? echo urldecode($user["id"]); ?>">
+                            Редоктировать</a>
+                    </td>
+                    <td>
+                        <form method="post" action="deleteUser.php" onsubmit="return confirm('Вы действительйно хотите удалить пользователя');">
+                            <input type="hidden" name="id" value="<?php echo htmlspecialchars($user["id"]);?>">
+                            <button type="submit" class="delete-button">Удалить</button>
+                        </form>
+                    </td>
+                <?php endif; ?>
                 
             </tr>
         <?php endforeach; ?>

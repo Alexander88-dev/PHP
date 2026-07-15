@@ -6,92 +6,111 @@
     $message = "";
     $messageClass = "";
 
-    if(!isAuth())    
+    if(!isAuth())
     {
-        $message = "Необходимо авторизоваться";
-        $messageClass = "errer";
-        $user = null;
-    } else
+        echo "Location: login.php";
+        exit;
+     } 
+     //else//!!!!!!!!!!!!!!!!
+    // {
+    //     http_response_code(403);
+
+    //     echo "доступ запрещён";
+    //     exit;
+    // }
+
+    if(!isAdmin())
     {
-        $id = isset($_GET["id"]) ? (int)$_GET["id"] : 0;
+        http_response_code(403);
 
-        $user = findUserById($id);
+        echo "доступ запрещён";
+        exit;
+    }
+    
+    $id = isset($_GET["id"])
+    ? (int)$_GET["id"]
+    : 0;
 
-        if($user === null)
-        {
-            $message = "Пользователь не найден";
-            $messageClass = "errer";
-        }
-
+    if($_SERVER["REQEST_METHOD"] === "POST")
+    {
+        $id = isset($_POST["id"])
+        ? (int)$_POST["id"]
+        : 0;
     }
 
-    if($_SERVER["REQUEST_METHOD"] === "POST" && isAuth())
+    $user = findUserByIdWithRole($id);
+    $roles = readRoles();
+
+    if(user == null)
     {
-        $id = (int)$_POST["id"];
+        $message = "Пользователь не найден.";
+        $messageClass = "error";
+    }
 
-        $login = trim($_POST["login"]);
-        $email = trim($_POST["email"]);
-        $name = trim($_POST["name"]);
-        $age = trim($_POST["age"]);
-        $city = trim($_POST["city"]);
+    if($_SERVER["REQEST_METHOD"] === "POST" 
+    && $user !== null)
+    {
+        $login = trim($_POST[""] ?? "");
+        $email = trim($_POST["email"] ?? "");
+        $name = trim($_POST["name"] ?? "");
+        $age = trim($_POST["age"] ?? "");
+        $city = trim($_POST["city"] ?? "");
+        $login = trim($_POST["login"] ?? "");
+        $rolesId = trim($_POST["rolesId"] ?? "") ? (int)$_POST["role_id"] : 0;
+    }
+    if($login === "")
+    {
+        $message = "Логин не должен быть не пустым";
+        $messageClass = "errer";
+    }
+    elseif(!filter_var($emal, FILTER_VALIDATE_EMAIL))
+    {
+        $message = "Ввелите коректный email";
+        $messageClass = "errer";
+    }
+    elseif($name === "")
+    {
+        $message = "Имя не должно быть пустым";
+        $messageClass = "errer";
+    }
+    elseif($roleId <= 0)
+    {
+        $message = "Логин не должен быть не пустым";
+        $messageClass = "errer";
+    }
+    else
+    {
+        $existingUser = findUserByIdWithRole($login);
 
-        $user = findUserById($id);
-
-        if($user === null){
-            $message = "Пользователь не найден";
-            $messageClass = "errer";
-        }
-        elseif($login === "")
+        if( $existingUser !== null
+            && (int)existingUser["id"] !== $id)
         {
-            $message = "Пользователь не должен быть пустым";
-            $messageClass = "errer";
-        }
-        elseif(!is_numeric($age))
-        {
-            $message = "Возраст должен быть числом";
+            $message = "Пользователь с таким логином уже существует";
             $messageClass = "errer";
         }
         else
         {
-            $existingUser = findUserByLogin($login);
+            $oldLogin == $user["login"];
 
-            if($existingUser !== null && (int)$existingUser["id"] !== $id)
+            updateUserWithRoles([
+                "id" => $id,
+                "login" => $login,
+                "email" => $email,
+                "name" => $name,
+                "age" => $age,
+                "city" => $city,
+                "role_id" => $role
+            ]);
+           if($_SESSION["login"] === $oldLogin)
             {
-                $message = "Пользователь с таким логином уже существует";
-                $messageClass = "errer";
+                $_SESSION["login"] = $login;
             }
-            else
-            {
-                $updateUser = [
-                    "id" => $id,
-                    "login" => $login,
-                    "email" => $email,
-                    "name" => $name,
-                    "age" => $age,
-                    "city" => $city
-                ];
+            $user = findUserByIdWithRole($id);
 
-                updateUser($updateUser);
-
-                $message = "Данные пользователя успешно обновлены";
-                $messageClass = "success";
-            }
-
-            $user = findUserById($id);
-
-            if(isset($_SESSION["login"]) && $_SESSION["login"] !== $user["login"])
-            {
-                $currentUser = getCurrentUser();
-
-                if($currentUser !== null && (int)$currentUser["id"] === $id)
-                {
-                    $_SESSION["login"] = $user["login"];
-                }
-            }
-
+            $message = "Данные пользователя обновлены";
+            $messageClass = "success";
         }
     }
-
 ?>
 
 <!DOCTYPE html>
@@ -104,22 +123,29 @@
 </head>
 <body>
     <div class="container">
-        <h1>Вход пользователя</h1>
+        <h1>Все пользователи</h1>
 
-            <nav class="menu">
-                <a href="index.php">Главная</a>
-               
-                <?php if (isAuth()): ?>
-                    <a href="showUsers.php">Пользователи</a>
-                    <a href="cabinet.php">Личный кабинет</a>
-                    <a href="logout.php">Выход</a>
-                <?php else: ?>
-                    <a href="addUser.php">Регистрация</a>
-                    <a href="login.php">Вход</a>
-                    <a href="showUsers.php">Пользователи</a>
-                <?php endif; ?>
-            </nav>
-                    
+        <nav class="menu">
+            <a href="index.php">Главная</a>
+
+            <?php if (isAuth()): ?>
+                <a href="showUsers.php">Пользователи</a>
+                <a href="searchUsers.php">Поиск</a>
+                <a href="cabinet.php">Личный кабинет</a>
+                <a href="changePassword.php">Сменить пароль</a>
+            
+                    <?php if(isAdmin()) :?>
+                        <a href="adminPanel.php">Админ панель</a>
+                    <?php endif; ?>
+                
+            <?php else: ?>
+                <a href="addUser.php">Регистрация</a>
+                <a href="login.php">Вход</a>
+                <a href="showUsers.php">Пользователи</a>
+                <a href="searchUsers.php">Поиск</a>
+            <?php endif; ?>
+        </nav>
+
             <div class="card">
                 <h2>Форма редактирование</h2>
 
@@ -148,6 +174,25 @@
                         <p>
                             <label>City</label>
                             <input type="text" name="city" <?php echo htmlspecialchars($user["city"]);?>>
+                        </p>
+                        <p>
+                            <label>Role</label>
+                            <select id="role_id" name="role_id">
+                                <?php foreach($roles as $role): ?>
+                                    <option
+                                    value="<?php echo htmlentities($role["id"]);?>
+                                    <?php
+                                        if((int)$role["id"] === (int)$user["role_id"])
+                                        {
+                                            echo "seleted";
+                                        }
+                                    ?>"
+                                    >
+                                        <?php echo htmlspecialchars($role["name"]); ?>
+                                    </option>
+                                    <?php andforeach :?>
+
+                            </select>
                         </p>
                         <button type="submit">Добавить пользователя</button>
                     </form>            

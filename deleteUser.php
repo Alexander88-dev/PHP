@@ -10,6 +10,14 @@
         exit;
     }
 
+    if(!isAdmin())
+    {
+        http_response_code(403);
+        
+        echo "Доступ запрещён. Удалять пользователей может только администратор";
+        exit;
+    }
+
     if($_SERVER["REQUEST_METHOD"] !== "POST")
     {
         header("Locations: showUsers.php");
@@ -24,7 +32,8 @@
         exit; 
     }
     
-    $user = findUserById($id);
+    $user = findUserByIdWithRole($id);
+    $currentUser = getCurrentUser();
 
     if($user === null)
     {
@@ -32,22 +41,33 @@
         exit; 
     }
     
-    $isCurrentUser = (
-        isset($_SESSION["login"])
-        && $_SESSION["login"] === $user["login"]
-    );
-
-    deleteUser($id);
-
-    if($isCurrentUser)
+    if($currentUser !== null
+    && ((int)$currentUser["id"] === (int)$user["id"]))
     {
-        unset($_SESSION["login"]);
-        session_destroy();          
-    
-        header("Locations: login.php");
+        echo "Админ не может удалять самого себя";
         exit; 
     }
+    deleteUser($id);
 
     header("Locations: showUsers.php");
     exit; 
-?>
+   ?>
+
+//     $isCurrentUser = (
+//         isset($_SESSION["login"])
+//         && $_SESSION["login"] === $user["login"]
+//     );
+
+//     deleteUser($id);
+
+//     if($isCurrentUser)
+//     {
+//         unset($_SESSION["login"]);
+//         session_destroy();          
+    
+//         header("Locations: login.php");
+//         exit; 
+//     }
+
+//     header("Locations: showUsers.php");
+//     exit; 

@@ -94,7 +94,7 @@
             </h2>
             <?php if($message !== "") :?>
                 <p class="<?php echo $messageClass ?>">
-                    <?php echo htmlspecialchars($message) ;?>    
+                    <?php echo htmlspecialchars($message) ;?>
                 </p>
             <?php endif ;?>
                 
