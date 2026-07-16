@@ -1,73 +1,54 @@
 <?php
 
-    session_start();
+session_start();
 
-    require_once "functions.php";
+require_once "functions.php";
 
-    if(!isAuth())
-    {
-        header("Locations: login.php");
-        exit;
-    }
+if (!isAuth()) {
+    header("Location: login.php");
+    exit;
+}
 
-    if(!isAdmin())
-    {
-        http_response_code(403);
-        
-        echo "Доступ запрещён. Удалять пользователей может только администратор";
-        exit;
-    }
+if (!isAdmin()) {
+    http_response_code(403);
 
-    if($_SERVER["REQUEST_METHOD"] !== "POST")
-    {
-        header("Locations: showUsers.php");
-        exit; 
-    }
+    echo "Доступ запрещён. Удалять пользователей может только администратор.";
+    exit;
+}
 
-    $id = isset($_POST["id"]) ? (int)$_POST["id"] : 0;
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: showUsers.php");
+    exit;
+}
 
-    if($id <= 0)
-    {
-        header("Locations: showUsers.php");
-        exit; 
-    }
-    
-    $user = findUserByIdWithRole($id);
-    $currentUser = getCurrentUser();
+$id = isset($_POST["id"]) ? (int)$_POST["id"] : 0;
 
-    if($user === null)
-    {
-        header("Locations: showUsers.php");
-        exit; 
-    }
-    
-    if($currentUser !== null
-    && ((int)$currentUser["id"] === (int)$user["id"]))
-    {
-        echo "Админ не может удалять самого себя";
-        exit; 
-    }
-    deleteUser($id);
+if ($id <= 0) {
+    header("Location: showUsers.php");
+    exit;
+}
 
-    header("Locations: showUsers.php");
-    exit; 
-   ?>
+$user = findUserByIdWithRole($id);
+$currentUser = getCurrentUser();
 
-//     $isCurrentUser = (
-//         isset($_SESSION["login"])
-//         && $_SESSION["login"] === $user["login"]
-//     );
+if ($user === null) {
+    header("Location: showUsers.php");
+    exit;
+}
 
-//     deleteUser($id);
+if (
+    $currentUser !== null
+    && (int)$currentUser["id"] === (int)$user["id"]
+) {
+    http_response_code(403);
 
-//     if($isCurrentUser)
-//     {
-//         unset($_SESSION["login"]);
-//         session_destroy();          
-    
-//         header("Locations: login.php");
-//         exit; 
-//     }
+    echo "Администратор не может удалить самого себя.";
+    exit;
+}
 
-//     header("Locations: showUsers.php");
-//     exit; 
+deleteUser($id);
+
+header("Location: showUsers.php");
+exit;
+
+?>

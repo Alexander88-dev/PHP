@@ -1,79 +1,74 @@
 <?php
-    session_start();
 
-    require_once "functions.php";
+session_start();
 
-    $users = readUsers();
-    $usersCount = count($users);
+require_once "functions.php";
 
-    $lastUserText = "";
+$users = readUsers();
+$usersCount = count($users);
 
-    if (isset($_COOKIE["last_login"]))
-    {
-        $lastLogin = $_COOKIE["last_login"];
-        $user = findUserByLogin($lastLogin);
-        if ($user !== null)
-        {
-            $lastLogin = $_COOKIE["last_login"];
-        }
-        else
-        {
-            $lastUserText = $lastLogin;
-        }
+$lastUserText = "";
+
+if (isset($_COOKIE["last_login"])) {
+    $lastLogin = $_COOKIE["last_login"];
+    $user = findUserByLogin($lastLogin);
+
+    if ($user !== null) {
+        $lastUserText = $user["name"];
+    } else {
+        $lastUserText = $lastLogin;
     }
+}
+
 ?>
 
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="style.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Главная страница</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
-        <h1>Главная страница</h1>
-
+        <h1>Регистрация пользователей</h1>
 
         <nav class="menu">
             <a href="index.php">Главная</a>
-
+            
             <?php if (isAuth()): ?>
-                <a href="addUser.php">Регистрация</a>
-                <a href="login.php">Вход</a>
                 <a href="showUsers.php">Пользователи</a>
-                <a href="usersOnline.php">Текущий пользователь</a>
+                <a href="cabinet.php">Личный кабинет</a>
+                <a href="logout.php">Выход</a>
             <?php else: ?>
                 <a href="addUser.php">Регистрация</a>
                 <a href="login.php">Вход</a>
                 <a href="showUsers.php">Пользователи</a>
-                <a href="usersOnline.php">Текущий пользователь</a>
             <?php endif; ?>
-            
         </nav>
 
-    <div class="card">
-        <h2>страница Регистрации</h2>
-    <p>Это страница PHP-приложения </p>
+        <div class="card">
+            <h2>Главная страница</h2>
 
-    <p class='count'>Количетсво пользователей <?php
-        echo $usersCount;
-    ?> </p>
+            <p>
+                Это простое PHP-приложение для регистрации пользователей.
+            </p>
 
-    <?php if($lastUserText !== ""): ?>
-        <p class="success">
-            Последний пользователь
-            <?php echo htmlspecialchars($lastUserText) ?>
-        </p>
-        <?php endif; ?>
+            <p class='count'>Количество пользователей: <?php echo $usersCount; ?></p>
 
-    <p>Используйте страницу Регистрации</p>
+            <?php if ($lastUserText !== ""): ?>
+                <p class="success">
+                    Последний вошедший пользователь:
+                    <?php echo htmlspecialchars($lastUserText); ?>
+                </p>
+            <?php endif; ?>
+
+            <p>
+                Используйте страницу регистрации, чтобы добавить нового пользователя.
+                После этого перейдите на страницу входа и проверьте логин и пароль.
+            </p>
+        </div>
     
-    <p>Используйте страницу Регистрации</p>
-
     </div>
-</div>
 </body>
-</html>    
+</html>

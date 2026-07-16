@@ -39,7 +39,7 @@ h1 {
     background-color: white;
     padding: 25px;
     border-radius: 8px;
-    box-shadow: 0 2px 100px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .count {
@@ -120,42 +120,45 @@ tr:nth-child(even) {
     color: #555555;
 }
 
-.logout-button{
-    background-color:#842029;
+.logout-button {
+    background-color: #dc3545;
 }
 
-.logout-button:hover{
-    background-color:#847520;
+.logout-button:hover {
+    background-color: #bb2d3b;
 }
 
-.card a 
-{
-    color:#1e4fa8;
-    fint-weight: boid;
-}
-
-.menu a:last-child
-{
-    background-color: #6c757d;
-}
-
-.delete-button
-{
+.delete-button {
+    background-color: #fff;
     color: #dc3545;
-    padding: 8px, 12px;
+    padding: 8px 12px;
 }
-.delete-button:hover
-{
-    color: #a71d2a;
+
+.delete-button:hover {
+    background-color: #fff;
+    color: #bb2d3b;
 }
-td form{
+
+td form {
     margin: 0;
 }
 
-.reset-link
-{
+.card a {
+    color: #2d6cdf;
+    font-weight: bold;
+}
+
+.menu a:last-child {
+    background-color: #6c757d;
+}
+
+.menu a:last-child:hover {
+    background-color: #565e64;
+}
+
+.reset-link {
     display: inline-block;
     margin-left: 10px;
-    color:#6c757d;
+    color: #6c757d;
     font-weight: bold;
 }

@@ -10,20 +10,16 @@ $messageClass = "";
 $login = "";
 $password = "";
 
-if (isAuth())
-{
+if (isAuth()) {
     $user = getCurrentUser();
 
-    if ($user != null)
-    {
-        $message = "Вы уже авторизованы" . $user["name"];
-    }
-    else
-    {
-        $messageClass = "Вы уже автовиризированы";
+    if ($user !== null) {
+        $message = "Вы уже авторизированы как " . $user["name"];
+    } else {
+        $message = "Вы уже авторизированы";
     }
 
-    $messageClass= "success";
+    $messageClass = "success";
 }
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -34,16 +30,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $message = "Введите логин и пароль";
         $messageClass = "error";
     } elseif (checkUser($login, $password)) {
-
         $_SESSION["login"] = $login;
 
-        setcookie("last_login",$login,time() + 86400);
+        setcookie("last_login", $login, time() + 86400);
 
         header("Location: cabinet.php");
         exit;
-    } 
-    else 
-    {
+    } else {
         $message = "Логин или пароль неверны";
         $messageClass = "error";
     }
@@ -54,61 +47,56 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <title>Вход пользователя</title>
     <link rel="stylesheet" href="style.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Вход Пользователя</title>
 </head>
 <body>
     <div class="container">
-    <h1>Вход пользователя</h1>
+        <h1>Вход пользователя</h1>
 
-    <nav class="menu">
-        <a href="index.php">Главная</a>
-        <?php if (isAuth()): ?>
-            <a href="addUser.php">Регистрация</a>
-            <a href="login.php">Вход</a>
-            <a href="showUsers.php">Пользователи</a>
-        <?php else: ?>
-            <a href="addUser.php">Регистрация</a>
-            <a href="login.php">Вход</a>
-            <a href="showUsers.php">Пользователи</a>
-        <?php endif; ?>
-    </nav>
+        <nav class="menu">
+            <a href="index.php">Главная</a>
 
-    <div class="card">
-        <h2>Форма входа</h2>
+            <?php if (isAuth()): ?>
+                <a href="showUsers.php">Пользователи</a>
+                <a href="cabinet.php">Личный кабинет</a>
+                <a href="logout.php">Выход</a>
+            <?php else: ?>
+                <a href="addUser.php">Регистрация</a>
+                <a href="login.php">Вход</a>
+                <a href="showUsers.php">Пользователи</a>
+            <?php endif; ?>
+        </nav>
 
-        <?php 
-            if ($message !== "") {
-                echo "<p class='$messageClass'>$message</p>";
-            }
-        ?>
+        <div class="card">
+            <h2>Форма входа</h2>
 
-        <?php if (!isAuth()): ?>
-            <form action="login.php" method="post">
-            <div class="form-group">
-                <label>Login</label>
-                <input type="text" name="login" value="<?php echo $login; ?>">
-            </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" name="password" value="<?php echo $password; ?>">
-            </div>
-            <button type="submit">Войти</button>
-        </form>
-    <?php else: ?>
-        <p>
-            <a href="cabinet.php">Перейти в личный кабинет</a>
-        </p>
-    <?php endif; ?>
-    
-        
-        <br>
+            <?php 
+                if ($message !== "") {
+                    echo "<p class='$messageClass'>$message</p>";
+                }
+            ?>
 
-        <form action="logout.php" method="post">
-            <button type ="submit" class="logout-button">Выход</button>
-        </form>
+            <?php if (!isAuth()): ?>
+                <form action="login.php" method="post">
+                    <div class="form-group">
+                        <label>Login</label>
+                        <input type="text" name="login" value="<?php echo $login; ?>">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" value="<?php echo $password; ?>">
+                    </div>
+                    <button type="submit">Войти</button>
+                </form>
+            <?php else: ?>
+                <p>
+                    <a href="cabinet.php">Перейти в личный кабинет</a>
+                </p>
+            <?php endif; ?>
+
+            <br>
+        </div>
     </div>
-</div>
 </body>
 </html>

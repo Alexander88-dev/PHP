@@ -1,69 +1,67 @@
 <?php
-    require_once "functions.php";
 
-    function loginExists(string $login)
-    {
-        $fileName = "users.txt";
+session_start();
 
-        if(!file_exists($fileName))
-        {
-            return false;
-        }
+require_once "functions.php";
 
-        $users = file($fileName, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+$message = "";
+$messageClass = "";
 
-        foreach($users as $user)
-        {
-            $parts = explode(":", $user);
+$login = "";
+$password = "";
+$email = "";
+$name = "";
+$age = "";
+$city = "";
 
-            if ($parts[0] === $login)
-            {
-                return true;
-            }
-        }
-        return false;
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $login = trim($_POST["login"]);
+    $password = trim($_POST["password"]);
+    $email = trim($_POST["email"]);
+    $name = trim($_POST["name"]);
+    $age = trim($_POST["age"]);
+    $city = trim($_POST["city"]);
+
+    if ($login === "") {
+        $message = "Логин не должен быть пустым";
+        $messageClass = "error";
+    } elseif (strlen($password) < 4) {
+        $message = "Пароль должен быть не меньше 4 символов";
+        $messageClass = "error";
+    } elseif (strpos($email, "@") === false) {
+        $message = "Email должен содержать символ @";
+        $messageClass = "error";
+    } elseif (!is_numeric($age)) {
+        $message = "Возраст должен быть числом";
+        $messageClass = "error";
+    } elseif (findUserByLogin($login) !== null) {
+        $message = "Пользователь с таким логином уже существует";
+        $messageClass = "error";
+    } else {
+        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+
+        $user = [
+            "login" => $login,
+            "password" => $hashedPassword,
+            "email" => $email,
+            "name" => $name,
+            "age" => $age,
+            "city" => $city
+        ];
+
+        addUser($user);
+
+        $message = "Пользователь успешно добавлен";
+        $messageClass = "success";
+
+        $login = "";
+        $password = "";
+        $email = "";
+        $name = "";
+        $age = "";
+        $city = "";
     }
-
-    $message = "";
-
-    if($_SERVER["REQUEST_METHOD"] === "POST")
-    {
-        $login = $_POST["login"];
-        $password = $_POST["password"];
-        $email = $_POST["email"];
-        $name = $_POST["name"];
-        $age = $_POST["age"];
-        $city = $_POST["city"];
-    
-
-        if($login === "" || $password === "" || $email === "" || $name === "" || $age === "" || $city === "")
-        {
-            $message = "Запольните все поля";
-            $messageClass = "error";
-        }
-        elseif (findUserByLogin($login) !== null)
-        {
-            $message = "Пользователь с таким логином уже существует";
-            $messageClass = "error";
-        }
-        else
-        {  
-            $hashesPassword =  password_hash($password, PASSWORD_DEFAULT);
-
-            $user =[
-                "login" => $login,
-                "password" => $hashesPassword,
-                "email" => $email,
-                "name" => $name,
-                "age" => $age,
-                "city" => $city
-            ];
-            
-            addUser($user);
-            $message = "Пользователь успешно добавлен";
-            $messageClass = "success";
-        }
-    }
+}
 
 ?>
 
@@ -71,71 +69,78 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <title>Добавить пользователя</title>
     <link rel="stylesheet" href="style.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Добовление пользователя</title>
 </head>
 <body>
-    <div class="container">
-        <h1>Добавление пользователя</h1>
 
-        <nav class="menu">
-            <a href="index.php">Главная</a>
+<div class="container">
 
-            <?php if (isAuth()): ?>
-                <a href="addUser.php">Регистрация</a>
-                <a href="login.php">Вход</a>
-                <a href="showUsers.php">Пользователи</a>
-            <?php else: ?>
-                <a href="addUser.php">Регистрация</a>
-                <a href="login.php">Вход</a>
-                <a href="showUsers.php">Пользователи</a>
-            <?php endif; ?>
-            
-        </nav>
-</div>
+    <h1>Добавить пользователя</h1>
 
-    
-    <nav>
-        <a href ="index.php">Главная</a>
-        <a href = "showUsers.php">Показать всех пользователей</a>
+    <nav class="menu">
+        <a href="index.php">Главная</a>
+        
+        <?php if (isAuth()): ?>
+            <a href="showUsers.php">Пользователи</a>
+            <a href="cabinet.php">Личный кабинет</a>
+            <a href="logout.php">Выход</a>
+        <?php else: ?>
+            <a href="addUser.php">Регистрация</a>
+            <a href="login.php">Вход</a>
+            <a href="showUsers.php">Пользователи</a>
+        <?php endif; ?>
     </nav>
 
-    <hr>
+    <div class="card">
 
-    <?php
-        if($message !== "")
-        {
-            echo "<p>$message</p>";
+        <h2>Форма регистрации</h2>
+
+        <?php
+        if ($message !== "") {
+            echo "<p class='$messageClass'>$message</p>";
         }
-    ?>
+        ?>
 
-    <form action ="addUser.php" method = "post">
-        <p>
-            <label>Логин</label>
-            <input type="text" name="login">
-        </p>
-        <p>
-            <label>Пароль</label>
-            <input type="password" name="password">
-        </p>
-        <p>
-            <label>Email</label>
-            <input type="email" name="email">
-        </p>
-        <p>
-            <label>Name</label>
-            <input type="name" name="name">
-        </p>
-        <p>
-            <label>Age</label>
-            <input type="age" name="age">
-        </p>
-        <p>
-            <label>City</label>
-            <input type="city" name="city">
-        </p>
-        <button type="submit">Добавить</button>
-    </form>
+        <form method="post" action="addUser.php">
+
+            <div class="form-group">
+                <label>Login:</label>
+                <input type="text" name="login" value="<?php echo $login; ?>">
+            </div>
+
+            <div class="form-group">
+                <label>Password:</label>
+                <input type="password" name="password" value="<?php echo $password; ?>">
+            </div>
+
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" name="email" value="<?php echo $email; ?>">
+            </div>
+
+            <div class="form-group">
+                <label>Name:</label>
+                <input type="text" name="name" value="<?php echo $name; ?>">
+            </div>
+
+            <div class="form-group">
+                <label>Age:</label>
+                <input type="text" name="age" value="<?php echo $age; ?>">
+            </div>
+
+            <div class="form-group">
+                <label>City:</label>
+                <input type="text" name="city" value="<?php echo $city; ?>">
+            </div>
+
+            <button type="submit">Добавить пользователя</button>
+
+        </form>
+
+    </div>
+
+</div>
+
 </body>
 </html>
