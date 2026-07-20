@@ -4,18 +4,7 @@ session_start();
 
 require_once "functions.php";
 
-$city = "";
-$users = [];
-$searchStared = false;
 
-if (isset($_GET["city"])) {
-    $searchStared = true;
-    $city = trim($_GET["city"]);
-
-    if ($city !== "") {
-        $users = searchUsersByCity($city);
-    }
-}
 
 ?>
 
@@ -25,6 +14,8 @@ if (isset($_GET["city"])) {
     <meta charset="UTF-8">
     <title>Поиск пользователей</title>
     <link rel="stylesheet" href="style.css">
+    <script src="js/searchUsers.js" defer></script>
+
 </head>
 <body>
 
@@ -37,12 +28,20 @@ if (isset($_GET["city"])) {
             
         <?php if (isAuth()): ?>
             <a href="showUsers.php">Пользователи</a>
+            <a href="searchUsers.php">AJAX-поиск</a>
             <a href="cabinet.php">Личный кабинет</a>
+            <a href="changePassword.php">Сменить пароль</a>
+
+        <?php if (isAdmin()): ?>
+                <a href="adminPanel.php">Админ-панель</a>
+        <?php endif; ?>
+
             <a href="logout.php">Выход</a>
         <?php else: ?>
             <a href="addUser.php">Регистрация</a>
             <a href="login.php">Вход</a>
             <a href="showUsers.php">Пользователи</a>
+            <a href="searchUsers.php">AJAX-поиск</a>
         <?php endif; ?>
     </nav>
 
@@ -50,66 +49,55 @@ if (isset($_GET["city"])) {
 
         <h2>Поиск по городу</h2>
 
-        <form action="searchUsers.php" method="get">
+        <p>Введите название города. Результат появиться без перезагрузки страницы.</p>
+
+        <form id="search-form">
             <div class="form-group">
                 <label for="city">Город</label>
                 <input 
                     id="city"
                     type="text"
                     name="city"
-                    value="<?php echo htmlspecialchars($city) ?>"
                     placeholder="Например: Москва"
+                    autocomplete="off"
                 >
             </div>
 
             <button type="submit">Найти</button>
-
-            <?php if ($city !== ""): ?>
-                <a href="searchUsers.php" class="reset-link">Сбросить</a>
-            <?php endif; ?>
+            <button id="reset-button" type="button" class="secindary-button">Сброс</button>
+            <!-- <a href="searchUsers.php" class="reset-link">Сбросить</a> -->
         </form>
 
-        <?php if ($searchStared): ?>
-            <h2>Результаты поиска</h2>
+    <div id="search-message" class="ajex-message">Загрузка...</div>
+    <div id="loder" class="loader hidden">Загрузка...</div>
 
-            <?php if ($city === ""): ?>
-                <p class="error">Введите название города.</p>
-            <?php  elseif (count($users) === 0): ?>
-                <p>Пользователи из города "<?php echo htmlentities($city); ?>" не найдены.</p>
-            <?php else: ?>
-                <p class="success">Найдено пользователей: <?php echo count($users); ?></p>
+            <div id="results-countainer" class="hidden">
 
-                <table>
-                    <tr>
-                        <th>ID</th>
-                        <th>Login</th>
-                        <th>Email</th>
-                        <th>Name</th>
-                        <th>Age</th>
-                        <th>City</th>
-                        <th>Profile</th>
-                    </tr>
+                <h2>Результаты поиска</h2>
+                
+                <p id="users-count">
+                <div class="table-wrapper">
 
-                    <?php foreach ($users as $user): ?>
-                        <tr>
-                            <td><?php echo htmlspecialchars($user["id"]); ?></td>
-                            <td><?php echo htmlspecialchars($user["login"]); ?></td>
-                            <td><?php echo htmlspecialchars($user["email"]); ?></td>
-                            <td><?php echo htmlspecialchars($user["name"]); ?></td>
-                            <td><?php echo htmlspecialchars($user["age"]); ?></td>
-                            <td><?php echo htmlspecialchars($user["city"]); ?></td>
-                            <td>
-                                <a href="profile.php?id=<?php echo urldecode($user["id"]); ?>">
-                                    Открыть
-                                </a>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </table>
-            <?php endif; ?>
-        <?php endif; ?>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Login</th>
+                                <th>Email</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>City</th>
+                                <th>Role</th>
+                                <th>Profile</th>
+                            </tr>
+                        </thead>
+                        
+                        <tbody id = "users-table-body">
+                        </tbody>                        
+                </div>
+        </div>
     </div>
-
+        
 </div>
 
 </body>

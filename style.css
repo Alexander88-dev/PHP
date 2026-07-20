@@ -162,3 +162,67 @@ td form {
     color: #6c757d;
     font-weight: bold;
 }
+
+.hidden
+{
+    display: none;
+}
+
+.ajax-message
+{
+    margin-top: 20px;
+}
+.ajax-message.success
+.ajax-message.error
+.ajax-message.info
+{
+    padding: 10px;
+    border-radius: 5px;
+}
+
+.ajax-message.success
+{
+    background-color:#d1e7dd;
+    color: #0f5132;
+}
+.ajax-message.error
+{
+    background-color:#f8d7da;
+    color: #842029;
+}
+.ajax-message.indo
+{
+    background-color:#d1e7dd;
+    color:cadetblue;
+}
+
+.loader
+{
+    margin-top: 20px;
+    padding: 12px;
+    background-color: #eeee;
+    border-radius: 5px;
+    font-weight:  bold;
+}
+
+.secondary-button
+{
+    margin-left: 8px;
+    background-color: #555555;
+}
+
+.secondary-button:hover
+{
+    background-color: #555555;
+}
+
+button:disabled
+{
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.table-wrapper
+{
+    overflow-x: auto;
+}
